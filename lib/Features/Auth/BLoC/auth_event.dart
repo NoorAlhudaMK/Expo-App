@@ -1,12 +1,35 @@
 abstract class AuthEvent {}
 
-class LoginSubmitted extends AuthEvent {
-  final String username;
-  final String password;
-
-  LoginSubmitted({required this.username, required this.password});
+class PhoneTextChanged extends AuthEvent {
+  final String phoneNumber;
+  PhoneTextChanged(this.phoneNumber);
 }
 
-class LogoutRequested extends AuthEvent {}
+class SendOtpRequested extends AuthEvent {
+  final String phoneNumber;
+  SendOtpRequested(this.phoneNumber);
+}
 
-class TogglePasswordVisibility extends AuthEvent {}
+class VerifyOtpRequested extends AuthEvent {
+  final String code;
+  VerifyOtpRequested(this.code);
+}
+
+class SavePersonalInfoRequested extends AuthEvent {
+  final String fullName;
+  final String nationalId;
+  SavePersonalInfoRequested({required this.fullName, required this.nationalId});
+}
+
+class RegisterVehicleRequested extends AuthEvent {
+  final String plateNumber;
+  final String vehicleType;
+
+  RegisterVehicleRequested({
+    required this.plateNumber,
+    required this.vehicleType,
+  });
+}
+
+class BackToPersonalInfoRequested extends AuthEvent {}
+class LogoutRequested extends AuthEvent {}

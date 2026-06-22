@@ -1,35 +1,71 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc() : super(AuthInitial()) {
+    on<PhoneTextChanged>((event, emit) {
+      final text = event.phoneNumber.trim();
+      bool isValid = false;
 
-    on<LoginSubmitted>((event, emit) async {
+      if (text.startsWith('0')) {
+        isValid = text.length == 11;
+      } else {
+        isValid = text.length == 10;
+      }
+
+      if (isValid) {
+        emit(AuthPhoneValid(text));
+      } else {
+        emit(AuthPhoneInvalid());
+      }
+    });
+
+    on<SendOtpRequested>((event, emit) async {
+      emit(AuthLoading());
+      await Future.delayed(const Duration(seconds: 1));
+      emit(AuthOtpSentSuccess(event.phoneNumber));
+    });
+
+    on<VerifyOtpRequested>((event, emit) async {
+      emit(AuthLoading());
+      await Future.delayed(const Duration(seconds: 1));
+      if (event.code == "123456") {
+        emit(AuthOtpVerifiedSuccess());
+      } else {
+        emit(AuthFailure("كود التحقق غير صحيح، جرب 123456"));
+      }
+    });
+
+    on<SavePersonalInfoRequested>((event, emit) async {
+      emit(AuthLoading());
+      await Future.delayed(const Duration(seconds: 1));
+      emit(AuthRegistrationSuccess());
+    });
+
+    on<RegisterVehicleRequested>((event, emit) async {
       emit(AuthLoading());
 
       try {
-        await Future.delayed(Duration(seconds: 2));
-
-        if (event.username == "7777777777" && event.password == "1234") {
-          emit(AuthSuccess("أشرف"));
-        } else {
-          emit(AuthFailure("اسم المستخدم أو كلمة المرور غير صحيحة"));
-        }
+        await Future.delayed(const Duration(seconds: 1));
+        emit(AuthRegistrationSuccess());
       } catch (e) {
-        emit(AuthFailure("حدث خطأ في الاتصال بالسيرفر"));
+        emit(AuthFailure("فشل حفظ بيانات المركبة، حاول مجدداً"));
       }
     });
 
-    on<LogoutRequested>((event, emit) {
-      emit(AuthInitial());
-    });
 
-    on<TogglePasswordVisibility>((event, emit) {
-      if (state is AuthInitial) {
-        final currentState = state as AuthInitial;
-        emit(AuthInitial(isPasswordVisible: !currentState.isPasswordVisible));
-      }
+    on<BackToPersonalInfoRequested>((event, emit) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!isClosed) {
+          emit(AuthPersonalInfoSavedSuccess());
+        }
+      });
+
+      on<LogoutRequested>((event, emit) {
+        emit(AuthInitial());
+      });
     });
   }
 }

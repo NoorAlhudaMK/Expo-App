@@ -43,7 +43,7 @@ class _ProductsViewState extends State<ProductsView> {
                   automaticallyImplyActions: false,
                   automaticallyImplyLeading: false,
                   title: Text(
-                    'نحــلــة',
+                    'ويــــاك',
                     style: TextStyle(
                       color: colors.textMain,
                       fontSize: 22,
@@ -293,19 +293,19 @@ class _ProductsViewState extends State<ProductsView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('أول طلب توصيله مجاني', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Text('وفر الوقت والجهد مع نحــلــة', style: TextStyle(fontSize: 12, color: colors.textMain.withOpacity(0.7))),
+                Text('وفر الوقت والجهد مع ويــــاك', style: TextStyle(fontSize: 12, color: colors.textMain.withOpacity(0.7))),
               ],
             ),
           ),
-          SizedBox(
-            width: 75,
-            height: 75,
-            child: Image.asset(
-              "assets/icons/bee_logo.png",
-              fit: BoxFit.contain,
-            ),
-          ),
-          // Icon(Icons.delivery_dining_rounded, size: 40, color: colors.primary),
+          // SizedBox(
+          //   width: 75,
+          //   height: 75,
+          //   child: Image.asset(
+          //     "assets/icons/bee_logo.png",
+          //     fit: BoxFit.contain,
+          //   ),
+          // ),
+          Icon(Icons.delivery_dining_rounded, size: 50, color: colors.primary),
         ],
       ),
     );

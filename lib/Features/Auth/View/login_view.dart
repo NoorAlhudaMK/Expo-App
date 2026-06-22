@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../Core/Colors/app_colors.dart';
-import '../../MainPage/View/main_home_page.dart';
-import '../BLoC/auth_event.dart';
 import '../BLoC/auth_bloc.dart';
+import '../BLoC/auth_event.dart';
 import '../BLoC/auth_state.dart';
 
 class LoginView extends StatefulWidget {
@@ -14,357 +13,185 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  final _formKey = GlobalKey<FormState>();
-  final TextEditingController _usernameController = TextEditingController(text: "7777777777");
-  final TextEditingController _passwordController = TextEditingController(text: "1234");
+  final colors = AppColors();
+
+  final _phoneController = TextEditingController();
+  String _currentPhone = "";
 
   @override
   void dispose() {
-    _usernameController.dispose();
-    _passwordController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: colors.scaffoldBackground,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Spacer(),
 
-    return SafeArea(
-      child: Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          backgroundColor: colors.scaffoldBackground,
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 30.0),
-              child: Column(
-                children: [
-                  const SizedBox(height: 15),
-
-                  Center(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: colors.primary.withOpacity(0.03),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: colors.primary,
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          child: Icon(
-                            Icons.delivery_dining_sharp,
-                            color: Color(0xFFFFF59D),
-                            size: 60,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  Text(
-                    "ويـــاك",
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: colors.textMain,
-                    ),
-                  ),
-                  Text(
-                    "نـفتر السوق بـمكانك.. ونجيبلك الأفضل لـبابك",
-                    style: TextStyle(fontSize: 14, color: colors.textSecondary),
-                  ),
-
-                  const SizedBox(height: 15),
-                  // --- نصوص الترحيب ---
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "مرحباً بعودتك",
+                Stack(
+                  alignment: Alignment.bottomRight,
+                  children: [
+                    Container(
+                      width: 110,
+                      height: 110,
+                      decoration: BoxDecoration(
+                        color: colors.primary,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          "و",
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 48,
                             fontWeight: FontWeight.bold,
-                            color: colors.textMain,
+                            color: Colors.black,
                           ),
                         ),
-                        Text(
-                          "سجّل دخولك للمتابعة",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 30),
-                  // --- نموذج تسجيل الدخول ---
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        _buildLabel("رقم الهاتف", colors),
-                        const SizedBox(height: 10),
-                        TextFormField(
-                          controller: _usernameController,
-                          keyboardType: TextInputType.phone,
-                          textAlign: TextAlign.left, // للأرقام
-                          decoration: _inputDecoration(
-                            colors,
-                            "7XX XXX XXXX",
-                            Icons.phone_outlined,
-                            isPhone: true,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        _buildLabel("كلمة المرور", colors),
-                        const SizedBox(height: 10),
-                        // داخل TextFormField الخاص بكلمة المرور
-                        BlocBuilder<AuthBloc, AuthState>(
-                          // هنا نتأكد من إعادة البناء فقط عند تغير حالة الرؤية
-                          buildWhen: (previous, current) {
-                            if (previous is AuthInitial &&
-                                current is AuthInitial) {
-                              return previous.isPasswordVisible !=
-                                  current.isPasswordVisible;
-                            }
-                            return true;
-                          },
-                          builder: (context, state) {
-                            // نفترض أن الحالة الافتراضية هي الإخفاء (true)
-                            bool isObscured = true;
-
-                            if (state is AuthInitial) {
-                              isObscured = state.isPasswordVisible;
-                            }
-
-                            return TextFormField(
-                              controller: _passwordController,
-                              obscureText: isObscured, // هذه هي النقطة المحورية
-                              style: TextStyle(color: colors.textMain),
-                              decoration: _inputDecoration(
-                                colors,
-                                "••••••••",
-                                Icons.lock_outline,
-                                suffixWidget: IconButton(
-                                  // تغيير الأيقونة بناءً على الحالة
-                                  icon: Icon(
-                                    isObscured
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.remove_red_eye_outlined,
-                                    color: colors.textSecondary,
-                                  ),
-                                  onPressed: () {
-                                    // إرسال الأيفينت للـ Bloc
-                                    context.read<AuthBloc>().add(
-                                      TogglePasswordVisibility(),
-                                    );
-                                  },
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: () {},
-                            child: Text(
-                              "نسيت كلمة المرور؟",
-                              style: TextStyle(
-                                color: colors.mintAccent,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-                        // --- زر تسجيل الدخول ---
-                        BlocConsumer<AuthBloc, AuthState>(
-                          listener: (context, state) {
-                            if (state is AuthSuccess) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    "مرحباً بك: ${state.guardName}",
-                                  ),
-                                ),
-                              );
-
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => MainHomePage(),
-                                ),
-                              );
-                            } else if (state is AuthFailure) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(state.errorMessage),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            }
-                          },
-                          builder: (context, state) {
-                            if (state is AuthLoading) {
-                              return CircularProgressIndicator(
-                                color: colors.primary,
-                              );
-                            }
-                            return SizedBox(
-                              width: double.infinity,
-                              height: 60,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: colors.primary,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  elevation: 0,
-                                ),
-                                onPressed: () {
-                                  if (_formKey.currentState!.validate()) {
-                                    context.read<AuthBloc>().add(
-                                      LoginSubmitted(
-                                        username: _usernameController.text,
-                                        password: _passwordController.text,
-                                      ),
-                                    );
-                                  }
-                                },
-                                child: const Text(
-                                  "تسجيل الدخول",
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // const SizedBox(height: 20),
-                  // Text("أو", style: TextStyle(color: colors.textSecondary)),
-                  // const SizedBox(height: 20),
-
-                  // --- زر البصمة ---
-                  // Container(
-                  //   width: double.infinity,
-                  //   height: 60,
-                  //   decoration: BoxDecoration(
-                  //     color: colors.secondaryBtnBg,
-                  //     borderRadius: BorderRadius.circular(18),
-                  //     border: Border.all(color: colors.inputBorder),
-                  //   ),
-                  //   child: Row(
-                  //     mainAxisAlignment: MainAxisAlignment.center,
-                  //     children: [
-                  //       Icon(Icons.fingerprint, color: colors.goldAccent),
-                  //       const SizedBox(width: 10),
-                  //       Text("الدخول ببصمة الإصبع",
-                  //           style: TextStyle(color: colors.primary, fontWeight: FontWeight.w600)),
-                  //     ],
-                  //   ),
-                  // ),
-                  const SizedBox(height: 15),
-                  TextButton(
-                    onPressed: () {},
-                    child: RichText(
-                      text: TextSpan(
-                        text: "لا تملك حساباً؟ ",
-                        style: TextStyle(color: colors.textSecondary),
-                        children: [
-                          TextSpan(
-                            text: "انضم إلينا الآن 😊",
-                            style: TextStyle(
-                              color: colors.mintAccent,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
                       ),
                     ),
+                    const Positioned(
+                      bottom: 5,
+                      right: 5,
+                      child: CircleAvatar(
+                        radius: 14,
+                        backgroundColor: Color(0xFF4285F4),
+                        child: Icon(Icons.navigation, size: 14, color: Colors.white),
+                      ),
+                    )
+                  ],
+                ),
+                const SizedBox(height: 24),
+
+                Text(
+                  "وياك",
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: colors.textMain),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "نـفتر السوق بـمكانك.. ونجيبلك الأفضل لـبابك",
+                  style: TextStyle(fontSize: 14, color: colors.textSecondary),
+                ),
+
+                const Spacer(),
+
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text("رقم الهاتف", style: TextStyle(color: colors.textSecondary, fontSize: 14)),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withOpacity(0.6),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text("+964 IQ", style: TextStyle(color: colors.textMain, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        style: TextStyle(color: colors.textMain),
+                        onChanged: (value) {
+                          _currentPhone = value.trim();
+                          context.read<AuthBloc>().add(PhoneTextChanged(value));
+                        },
+                        decoration: InputDecoration(
+                          hintText: "07XX XXX XXXX",
+                          hintStyle: TextStyle(color: colors.textSecondary),
+                          filled: true,
+                          fillColor: colors.inputBorder.withOpacity(0.2),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: colors.primary, width: 1),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, state) {
+                    final isButtonValid = state is AuthPhoneValid;
+                    final isLoading = state is AuthLoading;
+
+                    return SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isButtonValid ? colors.primary : colors.inputBorder,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          elevation: isButtonValid ? 4 : 0,
+                        ),
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                          if (isButtonValid) {
+                            context.read<AuthBloc>().add(SendOtpRequested(_currentPhone));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("الرجاء إدخال رقم هاتف صالح مكون من 10 أو 11 مرتبة"),
+                                backgroundColor: Colors.amber,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        },
+                        child: isLoading
+                            ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2),
+                        )
+                            : Text(
+                          "إرسال رمز التحقق",
+                          style: TextStyle(
+                            color: isButtonValid ? Colors.black : colors.textSecondary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const Spacer(),
+
+                RichText(
+                  textAlign: TextAlign.center,
+                  text: TextSpan(
+                    text: "بالمتابعة توافق على ",
+                    style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                    children: [
+                      TextSpan(text: "شروط الاستخدام ", style: TextStyle(color: colors.primary)),
+                      const TextSpan(text: "و "),
+                      TextSpan(text: "سياسة الخصوصية", style: TextStyle(color: colors.primary)),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                ],
-              ),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text, AppColors colors) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        text,
-        style: TextStyle(
-          color: colors.textMain,
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(
-    AppColors colors,
-    String hint,
-    IconData icon, {
-    Widget? suffixWidget,
-    bool isPhone = false,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      prefixIcon: isPhone
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(width: 15),
-                Icon(icon, color: colors.mintAccent),
-                const SizedBox(width: 10),
-                Text(
-                  "+964 | ",
-                  style: TextStyle(
-                    color: colors.textSecondary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            )
-          : Icon(icon, color: colors.mintAccent),
-      suffixIcon: suffixWidget,
-      filled: true,
-      fillColor: colors.inputFill,
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: colors.inputBorder),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: colors.primary, width: 1),
       ),
     );
   }

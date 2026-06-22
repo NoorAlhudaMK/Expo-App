@@ -7,6 +7,7 @@ import 'package:intl/date_symbol_data_file.dart';
 
 import 'Core/Colors/app_colors.dart';
 import 'Features/Auth/View/login_view.dart';
+import 'Features/Auth/View/registration_wizard.dart';
 import 'Features/Checkout/BLoC/checkout_bloc.dart';
 import 'Features/MainPage/BLoC/home_bloc.dart';
 import 'Features/PreviousOrders/BLoC/previous_orders_bloc.dart';
@@ -51,7 +52,7 @@ class MyApp extends StatelessWidget {
             titleLarge: TextStyle(color: AppColors().textMain, fontWeight: FontWeight.bold),
           ),
         ),
-        home: const LoginView(),
+        home: const RegistrationWizard(),
       ),
     );
   }
